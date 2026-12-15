@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Farewave – Compare cab fares in India</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#222;--body:#3f3f3f;--muted:#6a6a6a;--hair:#ddd;--soft:#f7f7f7;--strong:#f2f2f2;--rausch:#ff385c;--rausch-a:#e00b41;--err:#c13515;
+--sh:rgba(0,0,0,.02) 0 0 0 1px,rgba(0,0,0,.04) 0 2px 6px,rgba(0,0,0,.1) 0 4px 8px;
+--font:"Airbnb Cereal VF",Circular,Inter,-apple-system,system-ui,Roboto,"Helvetica Neue",sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:var(--ink);font:400 16px/1.5 var(--font)}
+button,input{font-family:inherit}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.top{border-bottom:1px solid var(--hair)}
+.nav{height:80px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px;color:var(--rausch);font:700 24px var(--font);letter-spacing:-.5px;text-decoration:none}
+.logo svg{width:46px;height:23px}
+.links a{color:var(--ink);font-weight:600;text-decoration:none;margin-left:24px}
+.links a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.intro{text-align:center;padding:40px 0 24px}
+h1{font:700 28px/1.43 var(--font)}
+.lead{color:var(--muted);margin-top:4px}
+.sub{font-size:14px;line-height:1.43;color:var(--muted)}.small{font-size:13px}
+/* search pill */
+.searchbar{position:relative;max-width:860px;margin:0 auto;display:flex;align-items:center;background:#fff;border:1px solid var(--hair);border-radius:9999px;box-shadow:var(--sh);padding:8px;gap:0}
+.seg{position:relative;flex:1;min-width:0;height:64px;padding:12px 28px;border-radius:9999px}
+.seg:focus-within{background:var(--soft);box-shadow:inset 0 0 0 2px var(--ink)}
+.seg label{display:block;font:600 12px/1.33 var(--font)}
+.seg input{width:100%;border:0;background:none;outline:0;font:400 14px/1.43 var(--font);color:var(--ink);text-overflow:ellipsis;padding:0}
+.seg input::placeholder{color:var(--muted)}
+.swap{flex:none;width:32px;height:32px;margin:0 -16px;z-index:2;border-radius:50%;border:1px solid var(--hair);background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.swap:hover{background:var(--strong)}
+.loc{position:absolute;right:14px;top:16px;width:32px;height:32px;border-radius:50%;border:0;background:var(--strong);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+#from{padding-right:40px}
+.orb{flex:none;height:48px;margin-left:8px;padding:0 24px 0 18px;border:0;border-radius:9999px;background:var(--rausch);color:#fff;font:500 16px var(--font);display:flex;align-items:center;gap:8px;cursor:pointer}
+.orb:active{background:var(--rausch-a)}
+.sug{display:none;position:absolute;z-index:10;left:0;top:calc(100% + 12px);width:max(100%,380px);max-width:92vw;background:#fff;border-radius:32px;padding:12px;box-shadow:var(--sh);max-height:360px;overflow:auto}
+.sug button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-radius:16px;padding:8px;cursor:pointer;color:var(--ink)}
+.sug button:hover,.sug button:focus-visible{background:var(--soft)}
+.sug .pin{flex:none;width:44px;height:44px;border-radius:12px;background:var(--strong);display:grid;place-items:center}
+.sug b{display:block;font:500 14px/1.3 var(--font)}
+.sug small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.sug .empty{padding:12px;font-size:14px;color:var(--muted)}
+.msg{text-align:center;min-height:24px;margin-top:12px;font-size:14px;color:var(--err)}
+details{max-width:860px;margin:4px auto 0;font-size:14px;color:var(--muted);text-align:center}
+summary{cursor:pointer;font-weight:600;color:var(--ink);text-decoration:underline}
+details p{margin-top:8px;text-align:left}
+.keyrow{display:flex;gap:8px;margin-top:12px}
+.keyrow input{flex:1;height:48px;border:1px solid var(--hair);border-radius:8px;padding:0 14px;font-size:14px}
+.keyrow input:focus{outline:0;border:2px solid var(--ink)}
+.keyrow .btn{width:auto}
+/* hero art */
+.hero{margin-top:32px;border-radius:32px;overflow:hidden}
+.hero svg{display:block;width:100%;height:clamp(190px,26vw,320px)}
+/* buttons */
+.btn{display:block;width:100%;height:48px;border-radius:8px;font:500 16px var(--font);cursor:pointer;padding:0 24px}
+.btn.primary{background:var(--rausch);color:#fff;border:0}.btn.primary:active{background:var(--rausch-a)}
+.btn.secondary{background:#fff;color:var(--ink);border:1px solid var(--ink)}.btn.secondary:hover{background:var(--soft)}
+/* results */
+#results{display:none;padding-top:48px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--hair);border-radius:14px;margin-bottom:24px}
+.stat{padding:20px 24px;border-left:1px solid var(--hair)}.stat:first-child{border:0}
+.stat b{display:block;font:700 21px/1.43 var(--font)}.stat span{font-size:14px;color:var(--muted)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.chip{border:1px solid var(--hair);border-radius:9999px;background:#fff;padding:10px 18px;font:500 14px var(--font);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.best{display:grid;grid-template-columns:1.35fr 1fr;gap:24px;margin-bottom:48px}
+.plate{position:relative;aspect-ratio:4/3;border-radius:14px;display:grid;place-items:center;overflow:hidden;background:var(--soft);background:color-mix(in srgb,var(--c,#ddd) 16%,#f7f7f7)}
+.best .plate{aspect-ratio:auto;min-height:320px}
+.veh{width:78%;height:auto}
+.pill{position:absolute;top:12px;left:12px;background:#fff;border-radius:9999px;padding:6px 12px;font:600 12px/1.2 var(--font);box-shadow:var(--sh)}
+.resv{border:1px solid var(--hair);border-radius:14px;padding:24px;box-shadow:var(--sh);display:flex;flex-direction:column;justify-content:center;gap:12px}
+.rating{font:700 64px/1.1 var(--font);letter-spacing:-1px}
+h2{font:700 21px/1.43 var(--font);margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{padding-bottom:4px}.card:hover{border-radius:14px;box-shadow:var(--sh)}
+.card .meta{padding:12px 0 12px}
+.card .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.card h3{font:600 16px/1.25 var(--font)}.card .p{font:700 20px var(--font)}
+.note{font-size:13px;color:var(--muted);margin-top:32px;max-width:780px}
+/* how */
+.how{padding:64px 0 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.steps div{border-top:1px solid var(--hair);padding-top:16px}
+.steps h3{font:600 16px/1.25 var(--font);margin-bottom:4px}.steps p{font-size:14px;color:var(--body)}
+footer{margin-top:64px;border-top:1px solid var(--hair);background:#fff}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;padding:48px 0}
+.cols h4{font:500 16px/1.25 var(--font);margin-bottom:12px}.cols a{display:block;font-size:14px;color:var(--ink);text-decoration:none;padding:4px 0}
+.cols a:hover{text-decoration:underline}
+.legal{border-top:1px solid var(--hair);padding:20px 0;font-size:13px;color:var(--muted)}
+@media(max-width:1128px){.best{grid-template-columns:1fr 1fr}}
+@media(max-width:743px){
+.links{display:none}.wrap{padding:0 16px}
+.searchbar{flex-direction:column;align-items:stretch;border-radius:24px}
+.seg{border-radius:16px;padding:12px 20px}.swap{position:absolute;right:20px;top:56px;margin:0}
+.loc{right:64px;top:16px}
+.orb{margin:8px 0 0;justify-content:center;border-radius:8px;height:48px}
+.sug{width:100%;max-width:none}
+.best{grid-template-columns:1fr}.best .plate{min-height:220px}
+.rating{font-size:48px}.stat{padding:16px 12px}.stat b{font-size:17px}
+.steps,.cols{grid-template-columns:1fr}.keyrow{flex-direction:column}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="car" viewBox="0 0 200 100"><ellipse cx="100" cy="91" rx="84" ry="5" fill="#000" opacity=".1"/>
+<path d="M10 70l5-18q2-7 11-8l26-3 20-20q4-4 10-4h46q6 0 10 4l20 20 22 3q10 2 10 12v14q0 4-5 4H15q-5 0-5-4z" fill="var(--c,#ff385c)"/>
+<path d="M80 27h19v16H65zM107 27h22l17 16h-39z" fill="#fff" opacity=".88"/>
+<rect x="86" y="9" width="28" height="9" rx="3" fill="#222"/><rect x="178" y="56" width="10" height="7" rx="3" fill="#fff"/><rect x="12" y="56" width="8" height="7" rx="3" fill="#ff385c"/>
+<circle cx="48" cy="75" r="15" fill="#222"/><circle cx="48" cy="75" r="6" fill="#ddd"/><circle cx="152" cy="75" r="15" fill="#222"/><circle cx="152" cy="75" r="6" fill="#ddd"/></symbol>
+<symbol id="auto" viewBox="0 0 200 100"><ellipse cx="100" cy="91" rx="82" ry="5" fill="#000" opacity=".1"/>
+<path d="M26 74V42q0-22 22-24h72q12 0 17 12l10 24h16q12 0 12 12v8z" fill="var(--c,#ff385c)"/>
+<path d="M26 42q0-22 22-24h72q10 0 15 8H30z" fill="#222"/><path d="M40 46h74l8-14H40z" fill="#fff" opacity=".85"/>
+<rect x="168" y="58" width="9" height="7" rx="3" fill="#fff"/>
+<circle cx="62" cy="76" r="14" fill="#222"/><circle cx="62" cy="76" r="5" fill="#ddd"/><circle cx="152" cy="76" r="13" fill="#222"/><circle cx="152" cy="76" r="5" fill="#ddd"/></symbol>
+<symbol id="bike" viewBox="0 0 200 100"><ellipse cx="100" cy="92" rx="76" ry="4" fill="#000" opacity=".1"/>
+<circle cx="45" cy="73" r="17" fill="none" stroke="#222" stroke-width="7"/><circle cx="155" cy="73" r="17" fill="none" stroke="#222" stroke-width="7"/>
+<path d="M45 73h40l24-26h30l16 26" fill="none" stroke="var(--c,#ff385c)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="74" y="40" width="42" height="10" rx="5" fill="#222"/><path d="M122 46l8-18h14" fill="none" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+<circle cx="92" cy="14" r="9" fill="var(--c,#ff385c)"/><path d="M92 25l4 18 18 8" fill="none" stroke="#222" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<pattern id="win" width="16" height="18" patternUnits="userSpaceOnUse"><rect x="4" y="5" width="7" height="8" rx="1.5" fill="#fff" opacity=".75"/></pattern>
+<g id="bl"><rect x="40" y="120" width="90" height="112"/><rect x="150" y="80" width="70" height="152"/><rect x="240" y="140" width="110" height="92"/><rect x="370" y="100" width="80" height="132"/><rect x="470" y="150" width="100" height="82"/><rect x="600" y="90" width="90" height="142"/><rect x="710" y="130" width="120" height="102"/><rect x="850" y="70" width="80" height="162"/><rect x="950" y="120" width="110" height="112"/><rect x="1080" y="100" width="90" height="132"/></g>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3e8"/><stop offset="1" stop-color="#fff7f2"/></linearGradient></defs></svg>
+<header class="top"><div class="wrap nav"><a class="logo" href="#"><svg viewBox="0 0 200 100" style="--c:#ff385c" aria-hidden="true"><use href="#car"/></svg>farewave</a>
+<div class="links"><a href="#compare">Compare</a><a href="#how">How it works</a></div></div></header>
+<main class="wrap">
+<div class="intro"><h1>Find the cheapest ride, then book it in one tap</h1><p class="lead">Compare Uber, Ola, Rapido, inDrive and Namma Yatri for your route.</p></div>
+<div class="searchbar" id="compare" role="search">
+<div class="seg"><label for="from">Pickup</label><input id="from" autocomplete="off" placeholder="Search any place or address"><button class="loc" id="loc" type="button" aria-label="Use my current location" title="Use my current location"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button><div class="sug" id="sug-from"></div></div>
+<button class="swap" id="swap" type="button" aria-label="Swap pickup and drop"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg></button>
+<div class="seg"><label for="to">Drop</label><input id="to" autocomplete="off" placeholder="Search destination"><div class="sug" id="sug-to"></div></div>
+<button class="orb" id="go" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Compare</button>
+</div>
+<div class="msg" id="msg" role="status"></div>
+<details><summary>Optional: add a Google Maps API key</summary>
+<p>Search already covers addresses, landmarks, stations and neighbourhoods across India using OpenStreetMap, and routes use real roads. Add a key with <b>Places API (New)</b> and <b>Directions API</b> to search with Google Maps and use live-traffic travel times. If Google returns nothing, we fall back to OpenStreetMap.</p>
+<div class="keyrow"><input id="key" placeholder="Google Maps API key" aria-label="Google Maps API key"><button class="btn secondary" id="savekey" type="button">Save key</button></div></details>
+
+<div class="hero"><svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a taxi, an auto rickshaw and a bike taxi on a city street">
+<rect width="1200" height="320" fill="url(#sky)"/><circle cx="1000" cy="80" r="62" fill="#ff385c" opacity=".16"/><circle cx="1000" cy="80" r="36" fill="#ff385c" opacity=".22"/>
+<use href="#bl" fill="#efdde3"/><use href="#bl" fill="url(#win)"/>
+<rect y="228" width="1200" height="92" fill="#4a4a4a"/><rect y="224" width="1200" height="6" fill="#ddd"/>
+<line x1="0" y1="284" x2="1200" y2="284" stroke="#fff" stroke-width="4" stroke-dasharray="38 30" opacity=".75"/>
+<use href="#car" x="90" y="180" width="270" height="135" style="--c:#ffd400"/>
+<use href="#auto" x="470" y="186" width="250" height="125" style="--c:#2e9e5b"/>
+<use href="#bike" x="820" y="196" width="230" height="115" style="--c:#ff385c"/></svg></div>
+
+<section id="results">
+<div class="stats"><div class="stat"><b id="s-dist">–</b><span>Distance</span></div><div class="stat"><b id="s-time">–</b><span>Travel time</span></div><div class="stat"><b id="s-save">–</b><span>You save vs the priciest</span></div></div>
+<div class="chips" role="group" aria-label="Filter by vehicle">
+<button class="chip" data-c="all" aria-pressed="true">All rides</button><button class="chip" data-c="bike" aria-pressed="false">Bike</button><button class="chip" data-c="auto" aria-pressed="false">Auto</button><button class="chip" data-c="cab" aria-pressed="false">Cab</button></div>
+<div class="best" id="best"></div>
+<div id="more"><h2>More options</h2><div class="grid" id="list"></div></div>
+<p class="note" id="note"></p>
+</section>
+
+<section class="how" id="how"><h2>How it works</h2>
+<div class="steps"><div><h3>Search your route</h3><p>Pick a pickup and drop from the suggestions, or use your current location.</p></div>
+<div><h3>See every fare</h3><p>We estimate each app's price from the road distance and travel time, then put the lowest on top.</p></div>
+<div><h3>Book in the app</h3><p>Tap Book and your phone opens the app. If it isn't installed, you land on its store page.</p></div></div></section>
+</main>
+<footer><div class="wrap"><div class="cols">
+<div><h4>Rides</h4><a href="#compare">Cabs</a><a href="#compare">Autos</a><a href="#compare">Bike taxis</a></div>
+<div><h4>Apps we compare</h4><a href="#compare">Uber</a><a href="#compare">Ola</a><a href="#compare">Rapido</a><a href="#compare">inDrive</a><a href="#compare">Namma Yatri</a></div>
+<div><h4>Farewave</h4><a href="#how">How it works</a><a href="#how">About fare estimates</a></div></div>
+<div class="legal">© 2026 Farewave. Fares are estimates and may differ from the final price in each app.</div></div></footer>
+<script>
+// ---------- Data ----------
+const RATES={ // base, per km, per min, minimum
+uber:{n:"Uber",col:"#fff",tc:"#000",ab:"U",sf:1.2,pkg:"com.ubercab",ios:"https://apps.apple.com/in/app/id368677368",rides:[["Moto","bike",15,5.2,.5,40],["Auto","auto",25,10.5,.8,60],["Go","cab",45,11.5,1.1,110],["Premier","cab",60,14.5,1.3,160]]},
+ola:{n:"Ola",col:"#c8f26b",tc:"#000",ab:"O",sf:1.15,pkg:"com.olacabs.customer",ios:"https://apps.apple.com/in/app/id539179365",rides:[["Bike","bike",12,5,.4,35],["Auto","auto",28,10,.7,60],["Mini","cab",42,11,1,105],["Prime Sedan","cab",58,14,1.2,150]]},
+rapido:{n:"Rapido",col:"#ffd400",tc:"#000",ab:"R",sf:1,pkg:"com.rapido.passenger",ios:"https://apps.apple.com/in/app/id1198138220",rides:[["Bike Taxi","bike",10,4.6,.4,30],["Auto","auto",22,9.5,.7,55],["Cab Economy","cab",38,10.5,.9,95]]},
+indrive:{n:"inDrive",col:"#b4ff39",tc:"#000",ab:"iD",sf:1,pkg:"sinet.startup.inDriver",ios:"https://apps.apple.com/in/app/id780125801",rides:[["Auto","auto",20,9.5,.6,55],["Cab","cab",35,10.2,.9,90]]},
+nammayatri:{n:"Namma Yatri",col:"#ffb300",tc:"#000",ab:"NY",sf:1,pkg:"in.juspay.nammayatri",ios:"https://apps.apple.com/in/search?term=Namma%20Yatri",rides:[["Auto","auto",30,9,.5,50],["Cab Mini","cab",40,10,.8,90]]}};
+const WEB={uber:(a,b)=>`https://m.uber.com/ul/?action=setPickup&pickup[latitude]=${a.lat}&pickup[longitude]=${a.lng}&pickup[nickname]=${enc(a.name)}&dropoff[latitude]=${b.lat}&dropoff[longitude]=${b.lng}&dropoff[nickname]=${enc(b.name)}`,
+ola:(a,b)=>`https://book.olacabs.com/?lat=${a.lat}&lng=${a.lng}&drop_lat=${b.lat}&drop_lng=${b.lng}`,
+rapido:()=>"https://www.rapido.bike",indrive:()=>"https://indrive.com/en/home",nammayatri:()=>"https://nammayatri.in"};
+const SCHEME={uber:(a,b)=>`uber://?action=setPickup&pickup[latitude]=${a.lat}&pickup[longitude]=${a.lng}&pickup[nickname]=${enc(a.name)}&dropoff[latitude]=${b.lat}&dropoff[longitude]=${b.lng}&dropoff[nickname]=${enc(b.name)}`,
+ola:(a,b)=>`olacabs://app/launch?lat=${a.lat}&lng=${a.lng}&drop_lat=${b.lat}&drop_lng=${b.lng}&category=share`,
+rapido:()=>"rapido://",indrive:()=>"indrive://",nammayatri:()=>"nammayatri://"};
+const enc=encodeURIComponent,$=id=>document.getElementById(id);
+
+// ---------- State ----------
+const st={from:null,to:null,km:0,min:0,rows:[],cat:"all",maps:false};
+function msg(t){$("msg").textContent=t||""}
+
+// ---------- Location search ----------
+let bias=null,gToken=null;
+const BBOX="68.1,6.5,97.5,35.8";let netFail=false;const PIN='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+async function getJSON(u){const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+  try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
+async function photon(q){
+  const base=`https://photon.komoot.io/api/?q=${enc(q)}&limit=10`+(bias?`&lat=${bias.lat}&lon=${bias.lng}`:"");
+  let j;try{j=await getJSON(base+`&lang=en&bbox=${BBOX}`)}catch(e){j=await getJSON(base)}
+  return j.features.filter(f=>f.properties.countrycode==="IN").map(f=>{const p=f.properties,[lng,lat]=f.geometry.coordinates;
+    const label=p.name||[p.housenumber,p.street].filter(Boolean).join(" ")||p.city||"";
+    const sub=[p.name&&p.street?p.street:null,p.suburb||p.district||p.locality,p.city||p.county,p.state].filter(Boolean).join(", ");
+    return{label,sub,lat,lng}}).filter(x=>x.label)}
+async function nominatim(q){
+  const j=await getJSON(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=10&countrycodes=in&q=${enc(q)}`);
+  return j.map(x=>({label:x.name||x.display_name.split(", ")[0],sub:x.display_name,lat:+x.lat,lng:+x.lon}))}
+async function gSearch(q){
+  const L=await google.maps.importLibrary("places");
+  gToken=gToken||new L.AutocompleteSessionToken();
+  const req={input:q,includedRegionCodes:["in"],sessionToken:gToken};
+  if(bias)req.locationBias={center:{lat:bias.lat,lng:bias.lng},radius:50000};
+  const{suggestions}=await L.AutocompleteSuggestion.fetchAutocompleteSuggestions(req);
+  return suggestions.filter(s=>s.placePrediction).map(s=>{const pp=s.placePrediction;
+    return{label:pp.mainText.text,sub:pp.secondaryText?pp.secondaryText.text:"",
+      resolve:async()=>{const pl=pp.toPlace();await pl.fetchFields({fields:["location"]});gToken=null;return{lat:pl.location.lat(),lng:pl.location.lng()}}}})}
+async function search(q){
+  const order=st.maps?[gSearch,photon,nominatim]:[photon,nominatim];
+  let failed=0;
+  for(const f of order){try{const r=await f(q);if(r.length){netFail=false;return r}}catch(e){failed++}}
+  netFail=failed===order.length;return[]}
+const NETMSG="Can't reach the map search service. Check your internet and open farewave.html directly in Chrome or Safari, not inside a chat preview.";
+async function pick(slot,x){
+  $(slot).value=x.label+(x.sub?", "+x.sub.split(", ").slice(0,2).join(", "):"");
+  $("sug-"+slot).style.display="none";
+  const c=x.resolve?await x.resolve():x;st[slot]={name:x.label,lat:c.lat,lng:c.lng}}
+async function ensure(slot){ // use top match if the person typed but didn't tap a suggestion
+  const q=$(slot).value.trim();if(st[slot]||!q)return;
+  const r=await search(q);if(r[0])await pick(slot,r[0])}
+function wire(slot){
+  const inp=$(slot),box=$("sug-"+slot);let t,n=0;
+  inp.addEventListener("input",()=>{st[slot]=null;clearTimeout(t);const q=inp.value.trim();
+    if(q.length<2){box.style.display="none";return}
+    t=setTimeout(async()=>{const my=++n,r=await search(q);if(my!==n)return;box.innerHTML="";
+      if(!r.length)box.innerHTML='<div class="empty"></div>',box.firstChild.textContent=netFail?NETMSG:"No match yet. Try adding the area or city.";
+      r.forEach(x=>{const b=document.createElement("button");b.type="button";
+        b.innerHTML='<span class="pin">'+PIN+'</span><span><b></b><small></small></span>';
+        b.querySelector("b").textContent=x.label;b.querySelector("small").textContent=x.sub;b.onclick=()=>pick(slot,x);box.appendChild(b)});
+      box.style.display="block"},250)});
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();box.style.display="none";$("go").click()}});
+  document.addEventListener("click",e=>{if(!box.contains(e.target)&&e.target!==inp)box.style.display="none"})}
+wire("from");wire("to");
+
+$("loc").onclick=()=>{
+  if(!navigator.geolocation){msg("Location isn't available in this browser. Type your pickup instead.");return}
+  msg("Finding your location…");
+  navigator.geolocation.getCurrentPosition(async p=>{
+    const lat=p.coords.latitude,lng=p.coords.longitude;bias={lat,lng};let name="My current location";
+    try{const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)).json();name=j.display_name.split(", ").slice(0,3).join(", ")}catch(e){}
+    $("from").value=name;st.from={name,lat,lng};msg("")},
+    ()=>msg("Allow location access in your browser to use this, or type your pickup."),{enableHighAccuracy:true,timeout:12000})};
+
+// ---------- Optional Google Maps ----------
+function loadMaps(key){
+  if(!key||st.maps||window.google)return;
+  window.initMaps=()=>{st.maps=true;msg("Google Maps search is on.")};
+  const s=document.createElement("script");
+  s.src=`https://maps.googleapis.com/maps/api/js?key=${enc(key)}&libraries=places,routes&callback=initMaps`;
+  s.onerror=()=>msg("Google Maps could not load. Using OpenStreetMap search instead.");
+  document.head.appendChild(s)}
+try{const k=localStorage.getItem("fw_key");if(k){$("key").value=k;loadMaps(k)}}catch(e){}
+$("savekey").onclick=()=>{const k=$("key").value.trim();try{localStorage.setItem("fw_key",k)}catch(e){}
+  if(k){loadMaps(k);msg("Key saved. Loading Google Maps…")}};
+
+// ---------- Distance ----------
+function haversine(a,b){const R=6371,r=x=>x*Math.PI/180,dLat=r(b.lat-a.lat),dLng=r(b.lng-a.lng);
+  const h=Math.sin(dLat/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const gRoute=(a,b)=>new Promise((res,rej)=>new google.maps.DirectionsService().route(
+  {origin:{lat:a.lat,lng:a.lng},destination:{lat:b.lat,lng:b.lng},travelMode:"DRIVING",drivingOptions:{departureTime:new Date()}},
+  (r,s)=>{if(s!=="OK")return rej();const l=r.routes[0].legs[0];res({km:l.distance.value/1000,min:(l.duration_in_traffic||l.duration).value/60,est:false})}));
+async function osrm(a,b){
+  const j=await getJSON(`https://router.project-osrm.org/route/v1/driving/${a.lng},${a.lat};${b.lng},${b.lat}?overview=false`);
+  const r=j.routes[0];return{km:r.distance/1000,min:r.duration/60*1.25,est:false}}
+async function route(a,b){
+  if(st.maps){try{return await gRoute(a,b)}catch(e){}}
+  try{return await osrm(a,b)}catch(e){}
+  const km=haversine(a,b)*1.3;return{km,min:km/24*60,est:true}}
+
+// ---------- Fares ----------
+function peak(){const h=new Date().getHours();return(h>=8&&h<11)||(h>=17&&h<21)}
+function buildRows(){const rows=[];
+  for(const [id,p] of Object.entries(RATES))for(const [t,c,b,k,m,min] of p.rides){
+    const mult=peak()?p.sf:1;const fare=Math.max(min,b+k*st.km+m*st.min)*mult;
+    rows.push({id,p,type:t,cat:c,fare:Math.round(fare/5)*5})}
+  return rows.sort((x,y)=>x.fare-y.fare)}
+
+const VEH={bike:"bike",auto:"auto",cab:"car"},KIND={bike:"Bike taxi",auto:"Auto rickshaw",cab:"Car"};
+const plate=(r,pill)=>`<div class="plate" style="--c:${r.p.col}"><svg class="veh" viewBox="0 0 200 100" aria-hidden="true"><use href="#${VEH[r.cat]}"/></svg><span class="pill">${pill}</span></div>`;
+function bookBtn(r,primary){const b=document.createElement("button");b.type="button";b.className="btn "+(primary?"primary":"secondary");b.textContent="Book on "+r.p.n;b.onclick=()=>book(r);return b}
+function render(){
+  const rows=st.rows.filter(r=>st.cat==="all"||r.cat===st.cat);
+  const best=$("best"),list=$("list");best.innerHTML="";list.innerHTML="";if(!rows.length)return;
+  const r0=rows[0],nx=rows[1],fills=r0.id==="uber"||r0.id==="ola";
+  best.innerHTML=plate(r0,"Lowest fare")+`<div class="resv"><div class="sub">${r0.p.n} ${r0.type} · ${KIND[r0.cat]}</div><div class="rating">₹${r0.fare}</div>
+    <p class="sub">${nx?"₹"+(nx[ "fare"]-r0.fare)+" less than the next option. ":""}Estimated fare${peak()&&r0.p.sf>1?", peak-hour pricing included":""}.</p>
+    <div id="bestbtn"></div><p class="sub small">${fills?"Opens the "+r0.p.n+" app with pickup and drop filled in.":"Opens the "+r0.p.n+" app. Enter your route there."}</p></div>`;
+  $("bestbtn").appendChild(bookBtn(r0,true));
+  $("more").style.display=rows.length>1?"block":"none";
+  rows.slice(1).forEach(r=>{const c=document.createElement("article");c.className="card";
+    c.innerHTML=plate(r,r.p.n)+`<div class="meta"><div class="row"><h3>${r.p.n} ${r.type}</h3><span class="p">₹${r.fare}</span></div><p class="sub">${KIND[r.cat]}${peak()&&r.p.sf>1?" · peak pricing":""}</p></div>`;
+    c.appendChild(bookBtn(r,false));list.appendChild(c)});
+  if(rows.length>1)$("s-save").textContent="₹"+(rows[rows.length-1].fare-rows[0].fare)}
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{st.cat=c.dataset.c;
+  document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));render()});
+
+// ---------- Book (deep link) ----------
+function book(r){const a=st.from,b=st.to,id=r.id,p=r.p;
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
+  const scheme=SCHEME[id](a,b),web=WEB[id](a,b);
+  if(android){const rest=scheme.replace(/^[a-z]+:\/\//,"");const sch=scheme.split("://")[0];
+    location.href=`intent://${rest}#Intent;scheme=${sch};package=${p.pkg};S.browser_fallback_url=${enc(web)};end`}
+  else if(ios){const t=setTimeout(()=>{if(!document.hidden)location.href=p.ios},1600);
+    document.addEventListener("visibilitychange",()=>clearTimeout(t),{once:true});location.href=scheme}
+  else window.open(web,"_blank","noopener")}
+
+// ---------- Actions ----------
+$("swap").onclick=()=>{[$("from").value,$("to").value]=[$("to").value,$("from").value];[st.from,st.to]=[st.to,st.from]};
+$("go").onclick=async()=>{
+  msg("Finding locations…");await ensure("from");await ensure("to");
+  if(!st.from||!st.to){msg(netFail?NETMSG:"We couldn't find that place. Try adding the area or city name.");return}
+  msg("Comparing fares…");const r=await route(st.from,st.to);st.km=r.km;st.min=r.min;st.rows=buildRows();
+  $("s-dist").textContent=st.km.toFixed(1)+" km";$("s-time").textContent=Math.round(st.min)+" min";
+  $("note").textContent=(r.est?"Distance is approximate because road routing was unavailable. ":"")+"Fares are estimates from each app's typical rate card and can differ from the final price, which depends on live demand, tolls and waiting time. Uber and Ola open with pickup and drop filled in. Rapido, inDrive and Namma Yatri open the app, where you enter the route.";
+  $("results").style.display="block";msg("");render();$("results").scrollIntoView({behavior:"smooth"})};
+</script></body></html>
