@@ -89,8 +89,17 @@ footer{margin-top:64px;border-top:1px solid var(--hair);background:#fff}
 .cols h4{font:500 16px/1.25 var(--font);margin-bottom:12px}.cols a{display:block;font-size:14px;color:var(--ink);text-decoration:none;padding:4px 0}
 .cols a:hover{text-decoration:underline}
 .legal{border-top:1px solid var(--hair);padding:20px 0;font-size:13px;color:var(--muted)}
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;z-index:50;padding:16px}
+.scrim[hidden]{display:none}
+.sheetbox{position:relative;background:#fff;border-radius:24px;padding:32px 24px 24px;max-width:440px;width:100%;box-shadow:var(--sh);display:flex;flex-direction:column;gap:16px}
+.sheetbox h2{margin:0}
+.x{position:absolute;right:12px;top:12px;width:32px;height:32px;border-radius:50%;border:0;background:var(--strong);font-size:20px;line-height:1;cursor:pointer}
+.cprow{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid var(--hair);border-radius:14px;padding:12px 16px}
+.cprow .addr{font-size:14px;font-weight:500;word-break:break-word}
+.btn.sm{width:auto;height:36px;padding:0 16px;font-size:14px;flex:none}
 @media(max-width:1128px){.best{grid-template-columns:1fr 1fr}}
 @media(max-width:743px){
+.scrim{place-items:end center;padding:0}.sheetbox{border-radius:24px 24px 0 0;max-width:none}
 .links{display:none}.wrap{padding:0 16px}
 .searchbar{flex-direction:column;align-items:stretch;border-radius:24px}
 .seg{border-radius:16px;padding:12px 20px}.swap{position:absolute;right:20px;top:56px;margin:0}
@@ -156,13 +165,20 @@ footer{margin-top:64px;border-top:1px solid var(--hair);background:#fff}
 <section class="how" id="how"><h2>How it works</h2>
 <div class="steps"><div><h3>Search your route</h3><p>Pick a pickup and drop from the suggestions, or use your current location.</p></div>
 <div><h3>See every fare</h3><p>We estimate each app's price from the road distance and travel time, then put the lowest on top.</p></div>
-<div><h3>Book in the app</h3><p>Tap Book and your phone opens the app. If it isn't installed, you land on its store page.</p></div></div></section>
+<div><h3>Book in the app</h3><p>Tap Book and your phone opens the app. Uber and Ola arrive with your route filled in. For the other apps you copy your pickup and drop, then paste them in.</p></div></div></section>
 </main>
 <footer><div class="wrap"><div class="cols">
 <div><h4>Rides</h4><a href="#compare">Cabs</a><a href="#compare">Autos</a><a href="#compare">Bike taxis</a></div>
 <div><h4>Apps we compare</h4><a href="#compare">Uber</a><a href="#compare">Ola</a><a href="#compare">Rapido</a><a href="#compare">inDrive</a><a href="#compare">Namma Yatri</a></div>
 <div><h4>Farewave</h4><a href="#how">How it works</a><a href="#how">About fare estimates</a></div></div>
 <div class="legal">© 2026 Farewave. Fares are estimates and may differ from the final price in each app.</div></div></footer>
+<div class="scrim" id="sheet" hidden><div class="sheetbox" role="dialog" aria-modal="true" aria-labelledby="sh-t">
+<button class="x" id="sh-x" type="button" aria-label="Close">×</button>
+<h2 id="sh-t">Book</h2>
+<p class="sub"><span id="sh-app">The app</span> doesn't accept a pickup and drop from other apps. Copy each one, open the app and paste it into the matching field.</p>
+<div class="cprow"><div><div class="sub">Pickup</div><div class="addr" id="sh-from"></div></div><button class="btn secondary sm" id="cp-from" type="button">Copy</button></div>
+<div class="cprow"><div><div class="sub">Drop</div><div class="addr" id="sh-to"></div></div><button class="btn secondary sm" id="cp-to" type="button">Copy</button></div>
+<button class="btn primary" id="sh-open" type="button">Open app</button></div></div>
 <script>
 // ---------- Data ----------
 const RATES={ // base, per km, per min, minimum
@@ -170,13 +186,17 @@ uber:{n:"Uber",col:"#fff",tc:"#000",ab:"U",sf:1.2,pkg:"com.ubercab",ios:"https:/
 ola:{n:"Ola",col:"#c8f26b",tc:"#000",ab:"O",sf:1.15,pkg:"com.olacabs.customer",ios:"https://apps.apple.com/in/app/id539179365",rides:[["Bike","bike",12,5,.4,35],["Auto","auto",28,10,.7,60],["Mini","cab",42,11,1,105],["Prime Sedan","cab",58,14,1.2,150]]},
 rapido:{n:"Rapido",col:"#ffd400",tc:"#000",ab:"R",sf:1,pkg:"com.rapido.passenger",ios:"https://apps.apple.com/in/app/id1198138220",rides:[["Bike Taxi","bike",10,4.6,.4,30],["Auto","auto",22,9.5,.7,55],["Cab Economy","cab",38,10.5,.9,95]]},
 indrive:{n:"inDrive",col:"#b4ff39",tc:"#000",ab:"iD",sf:1,pkg:"sinet.startup.inDriver",ios:"https://apps.apple.com/in/app/id780125801",rides:[["Auto","auto",20,9.5,.6,55],["Cab","cab",35,10.2,.9,90]]},
-nammayatri:{n:"Namma Yatri",col:"#ffb300",tc:"#000",ab:"NY",sf:1,pkg:"in.juspay.nammayatri",ios:"https://apps.apple.com/in/search?term=Namma%20Yatri",rides:[["Auto","auto",30,9,.5,50],["Cab Mini","cab",40,10,.8,90]]}};
-const WEB={uber:(a,b)=>`https://m.uber.com/ul/?action=setPickup&pickup[latitude]=${a.lat}&pickup[longitude]=${a.lng}&pickup[nickname]=${enc(a.name)}&dropoff[latitude]=${b.lat}&dropoff[longitude]=${b.lng}&dropoff[nickname]=${enc(b.name)}`,
-ola:(a,b)=>`https://book.olacabs.com/?lat=${a.lat}&lng=${a.lng}&drop_lat=${b.lat}&drop_lng=${b.lng}`,
-rapido:()=>"https://www.rapido.bike",indrive:()=>"https://indrive.com/en/home",nammayatri:()=>"https://nammayatri.in"};
-const SCHEME={uber:(a,b)=>`uber://?action=setPickup&pickup[latitude]=${a.lat}&pickup[longitude]=${a.lng}&pickup[nickname]=${enc(a.name)}&dropoff[latitude]=${b.lat}&dropoff[longitude]=${b.lng}&dropoff[nickname]=${enc(b.name)}`,
-ola:(a,b)=>`olacabs://app/launch?lat=${a.lat}&lng=${a.lng}&drop_lat=${b.lat}&drop_lng=${b.lng}&category=share`,
-rapido:()=>"rapido://",indrive:()=>"indrive://",nammayatri:()=>"nammayatri://"};
+nammayatri:{n:"Namma Yatri",col:"#ffb300",tc:"#000",ab:"NY",sf:1,pkg:"in.juspay.nammayatri",ios:"https://apps.apple.com/in/app/id1637429831",rides:[["Auto","auto",30,9,.5,50],["Cab Mini","cab",40,10,.8,90]]}};
+// Uber and Ola publish link formats that accept pickup and drop. Rapido, inDrive and Namma Yatri do not.
+const SITE={rapido:"https://www.rapido.bike",indrive:"https://indrive.com/en/home",nammayatri:"https://nammayatri.in"};
+const OLA_CAT={"Bike":"bike","Bike Taxi":"bike","Auto":"auto","Mini":"compact","Prime Sedan":"luxury_sedan"};
+const addrOf=p=>p.addr||p.name;
+function uberLink(a,b){return "https://m.uber.com/ul/?action=setPickup&pickup[latitude]="+a.lat+"&pickup[longitude]="+a.lng+"&pickup[nickname]="+enc(a.name)+"&pickup[formatted_address]="+enc(addrOf(a))
+  +"&dropoff[latitude]="+b.lat+"&dropoff[longitude]="+b.lng+"&dropoff[nickname]="+enc(b.name)+"&dropoff[formatted_address]="+enc(addrOf(b))}
+function olaLink(a,b,r,web){const cat=OLA_CAT[r.type]||"compact";
+  const q="lat="+a.lat+"&lng="+a.lng+"&drop_lat="+b.lat+"&drop_lng="+b.lng+"&category="+cat+"&utm_source=farewave";
+  return web?"https://book.olacabs.com/?"+q+"&pickup_name="+enc(addrOf(a))+"&drop_name="+enc(addrOf(b))+"&dsw=yes"
+    :"https://olawebcdn.com/assets/ola-universal-link.html?"+q+"&landing_page=bk&address="+enc(addrOf(a))+"&drop_address="+enc(addrOf(b))}
 const enc=encodeURIComponent,$=id=>document.getElementById(id);
 
 // ---------- State ----------
@@ -216,7 +236,7 @@ const NETMSG="Can't reach the map search service. Check your internet and open f
 async function pick(slot,x){
   $(slot).value=x.label+(x.sub?", "+x.sub.split(", ").slice(0,2).join(", "):"");
   $("sug-"+slot).style.display="none";
-  const c=x.resolve?await x.resolve():x;st[slot]={name:x.label,lat:c.lat,lng:c.lng}}
+  const c=x.resolve?await x.resolve():x;st[slot]={name:x.label,addr:$(slot).value,lat:c.lat,lng:c.lng}}
 async function ensure(slot){ // use top match if the person typed but didn't tap a suggestion
   const q=$(slot).value.trim();if(st[slot]||!q)return;
   const r=await search(q);if(r[0])await pick(slot,r[0])}
@@ -240,7 +260,7 @@ $("loc").onclick=()=>{
   navigator.geolocation.getCurrentPosition(async p=>{
     const lat=p.coords.latitude,lng=p.coords.longitude;bias={lat,lng};let name="My current location";
     try{const j=await(await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)).json();name=j.display_name.split(", ").slice(0,3).join(", ")}catch(e){}
-    $("from").value=name;st.from={name,lat,lng};msg("")},
+    $("from").value=name;st.from={name,addr:name,lat,lng};msg("")},
     ()=>msg("Allow location access in your browser to use this, or type your pickup."),{enableHighAccuracy:true,timeout:12000})};
 
 // ---------- Optional Google Maps ----------
@@ -286,7 +306,7 @@ function render(){
   const r0=rows[0],nx=rows[1],fills=r0.id==="uber"||r0.id==="ola";
   best.innerHTML=plate(r0,"Lowest fare")+`<div class="resv"><div class="sub">${r0.p.n} ${r0.type} · ${KIND[r0.cat]}</div><div class="rating">₹${r0.fare}</div>
     <p class="sub">${nx?"₹"+(nx[ "fare"]-r0.fare)+" less than the next option. ":""}Estimated fare${peak()&&r0.p.sf>1?", peak-hour pricing included":""}.</p>
-    <div id="bestbtn"></div><p class="sub small">${fills?"Opens the "+r0.p.n+" app with pickup and drop filled in.":"Opens the "+r0.p.n+" app. Enter your route there."}</p></div>`;
+    <div id="bestbtn"></div><p class="sub small">${fills?"Opens the "+r0.p.n+" app with your pickup and drop filled in.":r0.p.n+" can't take a route from other apps. We'll show your pickup and drop to copy and paste."}</p></div>`;
   $("bestbtn").appendChild(bookBtn(r0,true));
   $("more").style.display=rows.length>1?"block":"none";
   rows.slice(1).forEach(r=>{const c=document.createElement("article");c.className="card";
@@ -297,14 +317,29 @@ document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{st.cat=c.dataset.c;
   document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));render()});
 
 // ---------- Book (deep link) ----------
-function book(r){const a=st.from,b=st.to,id=r.id,p=r.p;
-  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android=/Android/i.test(ua);
-  const scheme=SCHEME[id](a,b),web=WEB[id](a,b);
-  if(android){const rest=scheme.replace(/^[a-z]+:\/\//,"");const sch=scheme.split("://")[0];
-    location.href=`intent://${rest}#Intent;scheme=${sch};package=${p.pkg};S.browser_fallback_url=${enc(web)};end`}
-  else if(ios){const t=setTimeout(()=>{if(!document.hidden)location.href=p.ios},1600);
-    document.addEventListener("visibilitychange",()=>clearTimeout(t),{once:true});location.href=scheme}
-  else window.open(web,"_blank","noopener")}
+const env=()=>{const ua=navigator.userAgent;return{ios:/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),android:/Android/i.test(ua)}};
+function book(r){const a=st.from,b=st.to,e=env(),mobile=e.ios||e.android;
+  if(r.id==="uber"){mobile?location.href=uberLink(a,b):window.open(uberLink(a,b),"_blank","noopener");return}
+  if(r.id==="ola"){mobile?location.href=olaLink(a,b,r,false):window.open(olaLink(a,b,r,true),"_blank","noopener");return}
+  openSheet(r)}
+function launchApp(r){const p=r.p,e=env();
+  if(e.android){const play="https://play.google.com/store/apps/details?id="+p.pkg;
+    location.href="intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+p.pkg+";S.browser_fallback_url="+enc(play)+";end"}
+  else if(e.ios)location.href=p.ios;
+  else window.open(SITE[r.id],"_blank","noopener")}
+// copy-and-paste sheet for apps that can't take a route
+let sheetFor=null;
+async function copyText(t,btn){let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){const x=document.createElement("textarea");x.value=t;document.body.appendChild(x);x.select();try{ok=document.execCommand("copy")}catch(e2){}x.remove()}
+  const o=btn.textContent;btn.textContent=ok?"Copied":"Press and hold to copy";setTimeout(()=>btn.textContent=o,1800)}
+function openSheet(r){sheetFor=r;$("sh-t").textContent="Book on "+r.p.n;$("sh-app").textContent=r.p.n;
+  $("sh-from").textContent=addrOf(st.from);$("sh-to").textContent=addrOf(st.to);
+  $("sh-open").textContent="Open "+r.p.n;$("sheet").hidden=false;$("sh-open").focus()}
+const closeSheet=()=>{$("sheet").hidden=true};
+$("sh-x").onclick=closeSheet;$("sheet").addEventListener("click",e=>{if(e.target===$("sheet"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+$("cp-from").onclick=e=>copyText(addrOf(st.from),e.currentTarget);$("cp-to").onclick=e=>copyText(addrOf(st.to),e.currentTarget);
+$("sh-open").onclick=()=>{if(sheetFor)launchApp(sheetFor)};
 
 // ---------- Actions ----------
 $("swap").onclick=()=>{[$("from").value,$("to").value]=[$("to").value,$("from").value];[st.from,st.to]=[st.to,st.from]};
@@ -313,6 +348,6 @@ $("go").onclick=async()=>{
   if(!st.from||!st.to){msg(netFail?NETMSG:"We couldn't find that place. Try adding the area or city name.");return}
   msg("Comparing fares…");const r=await route(st.from,st.to);st.km=r.km;st.min=r.min;st.rows=buildRows();
   $("s-dist").textContent=st.km.toFixed(1)+" km";$("s-time").textContent=Math.round(st.min)+" min";
-  $("note").textContent=(r.est?"Distance is approximate because road routing was unavailable. ":"")+"Fares are estimates from each app's typical rate card and can differ from the final price, which depends on live demand, tolls and waiting time. Uber and Ola open with pickup and drop filled in. Rapido, inDrive and Namma Yatri open the app, where you enter the route.";
+  $("note").textContent=(r.est?"Distance is approximate because road routing was unavailable. ":"")+"Fares are estimates from each app's typical rate card and can differ from the final price, which depends on live demand, tolls and waiting time. Uber and Ola open with your pickup and drop filled in. Rapido, inDrive and Namma Yatri don't accept a route from other apps, so we show your pickup and drop to copy and paste into the app.";
   $("results").style.display="block";msg("");render();$("results").scrollIntoView({behavior:"smooth"})};
 </script></body></html>
